@@ -23,6 +23,8 @@ Create a text parameter called `ReportFolder` containing the absolute path of th
 
 ## Scope and provenance
 
+Contains information licensed under the Open Government Licence – Toronto.
+
 The frozen sample uses original 2024–2025 applications from two December 2, 2026 source downloads. It retains pseudonymous record IDs, permit types, statuses, dates, and source labels. Files, row counts, and hashes are documented in [the source manifest](data/sources.json).
 
 - `scripts/freeze.py` prepares a small, frozen, address-free study input from the municipal CSVs.
@@ -31,4 +33,4 @@ The frozen sample uses original 2024–2025 applications from two December 2, 20
 
 The denominator is the included records observed in these exports. The cleared export has a bounded archive window, and conflicting identities are excluded. Outcome bounds account for classification uncertainty among observed records. The 90-day threshold is an analytical choice, and the observational study cannot establish a cause.
 
-[City of Toronto active permits](https://open.toronto.ca/dataset/building-permits-active-permits/) · [Cleared permits](https://open.toronto.ca/dataset/building-permits-cleared-permits/) · [Open Government Licence Toronto](https://open.toronto.ca/open-data-license/)
+[City of Toronto active permits](https://open.toronto.ca/dataset/building-permits-active-permits/) · [Cleared permits](https://open.toronto.ca/dataset/building-permits-cleared-permits/) · [Open Government Licence Toronto](https://open.toronto.ca/open-data-licence/)
