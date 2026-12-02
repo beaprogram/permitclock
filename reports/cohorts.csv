@@ -1,0 +1,35 @@
+cohort_year,permit_type,observed,within_90,after_90,closed_without_issue,open_without_issue,unknown,known_issued_by_90_pct,observed_min_pct,observed_max_pct,median_issued_days
+2024,Plumbing(PS),8216,5818,1251,975,154,18,70.97,70.81,71.03,32.0
+2024,Small Residential Projects,7866,5104,812,1819,96,35,65.18,64.89,65.33,12.0
+2024,Mechanical(MS),6717,4985,1164,412,129,27,74.51,74.21,74.62,36.0
+2024,Drain and Site Service,5087,3821,701,426,130,9,75.25,75.11,75.29,7.0
+2024,Building Additions/Alterations,4197,3277,524,315,66,15,78.36,78.08,78.44,34.0
+2024,Designated Structures,1436,679,44,708,5,0,47.28,47.28,47.28,8.0
+2024,Demolition Folder (DM),1052,605,347,58,38,4,57.73,57.51,57.89,67.5
+2024,New Houses,873,552,260,42,16,3,63.45,63.23,63.57,60.5
+2024,Fire/Security Upgrade,804,601,61,41,58,43,78.98,74.75,80.1,26.0
+2024,Temporary Structures,292,238,8,42,2,2,82.07,81.51,82.19,8.0
+2024,AS Alternative Solution,272,0,0,50,27,195,0.0,0.0,71.69,
+2024,New Building,192,10,80,32,68,2,5.26,5.21,6.25,269.5
+2024,Conditional Permit,146,92,29,15,2,8,66.67,63.01,68.49,55.0
+2024,Partial Permit,99,16,34,17,25,7,17.39,16.16,23.23,153.0
+2024,DCs DeferredFees,22,0,0,1,0,21,0.0,0.0,95.45,
+2024,Portable Classrooms,17,13,3,0,1,0,76.47,76.47,76.47,54.5
+2025,Plumbing(PS),8593,6418,1055,854,252,14,74.81,74.69,74.85,29.0
+2025,Small Residential Projects,7547,5233,726,1391,147,50,69.8,69.34,70.0,14.0
+2025,Mechanical(MS),6293,4763,935,349,228,18,75.9,75.69,75.97,34.0
+2025,Drain and Site Service,4852,3643,686,336,179,8,75.21,75.08,75.25,11.0
+2025,Building Additions/Alterations,4254,3417,431,285,109,12,80.55,80.32,80.61,33.0
+2025,Designated Structures,1460,822,50,575,12,1,56.34,56.3,56.37,10.0
+2025,Demolition Folder (DM),1014,555,334,69,53,3,54.9,54.73,55.03,69.0
+2025,Fire/Security Upgrade,921,688,51,44,100,38,77.92,74.7,78.83,23.0
+2025,New Houses,883,481,295,62,38,7,54.91,54.47,55.27,64.0
+2025,Temporary Structures,293,245,7,31,8,2,84.19,83.62,84.3,13.0
+2025,AS Alternative Solution,262,0,0,22,71,169,0.0,0.0,64.5,
+2025,DCs DeferredFees,192,0,0,3,0,189,0.0,0.0,98.44,
+2025,New Building,179,18,41,16,102,2,10.17,10.06,11.17,160.0
+2025,Partial Permit,138,23,19,17,68,11,18.11,16.67,24.64,73.0
+2025,Conditional Permit,91,42,47,2,0,0,46.15,46.15,46.15,102.0
+2025,Portable Classrooms,19,18,0,1,0,0,94.74,94.74,94.74,35.5
+2025,Rental Renovation Licence,11,0,0,2,6,3,0.0,0.0,27.27,
+2025,Building Historical data - Converted,1,0,0,1,0,0,0.0,0.0,0.0,

@@ -1,0 +1,22 @@
+{
+  "as_of": "2026-12-02",
+  "cohort_years": [
+    2024,
+    2025
+  ],
+  "sources": {
+    "active": {
+      "url": "https://ckan0.cf.opendata.inter.prod-toronto.ca/datastore/dump/6d0229af-bc54-46de-9c2b-26759b01dd05",
+      "raw_sha256": "631010f374452430f3cca67ccf41168ab81a00d9908dda47bbf0e34db313062c",
+      "raw_rows": 192502,
+      "selected_rows": 27680
+    },
+    "cleared": {
+      "url": "https://ckan0.cf.opendata.inter.prod-toronto.ca/datastore/dump/a96c0ba4-3026-402b-b09d-5b1268b8f810",
+      "raw_sha256": "d12b5d3f9a93233ed074f91483fb41a2431ec347410c7d1e179ee1e1897274ff",
+      "raw_rows": 459084,
+      "selected_rows": 47631
+    }
+  },
+  "artifact_sha256": "b3c9c5f68d0741a4ae285d258448cd83cbd954b4ac67836587b7e1ca6a2feaae"
+}

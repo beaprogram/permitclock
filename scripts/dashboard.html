@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PermitClock | Toronto permit cohorts</title>
+<style>
+:root{color:#15282a;background:#f6f7f3;font:16px/1.5 system-ui,sans-serif;--teal:#0c6358;--ink:#15282a;--line:#cddbd4;--muted:#415a56}*{box-sizing:border-box}
+body{margin:0}header{background:#122f31;color:white;padding:2.3rem max(1.2rem,calc((100% - 73rem)/2));border-bottom:7px solid #a1d4b4}
+header p{color:#d9ede2;margin:.45rem 0 0}h1{font-size:clamp(2rem,6vw,3rem);line-height:1.13;margin:0;letter-spacing:-.035em}h2{font-size:1.4rem;margin:0 0 .75rem}
+main{max-width:76rem;margin:auto;padding:1.75rem 1.5rem 3rem}.intro{max-width:68ch;margin-top:0;color:var(--muted)}
+.filters{display:flex;gap:1rem;flex-wrap:wrap;margin:1.3rem 0}label{display:grid;gap:.3rem;font-weight:650}select{max-width:100%;padding:.58rem;min-width:9rem;font:inherit;background:white;border:1px solid #668a7d;border-radius:5px;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.85rem;margin-bottom:1.2rem}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:1rem}.card strong{display:block;font-size:1.75rem;color:var(--teal);font-variant-numeric:tabular-nums}.card span{color:var(--muted)}
+.panel{margin-top:1.1rem}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}caption{text-align:left;color:var(--muted);margin-bottom:.65rem}
+th,td{padding:.65rem .5rem;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}thead{color:var(--teal);background:#eef5ef}
+dl{display:grid;grid-template-columns:1fr 5rem;max-width:30rem;gap:.35rem}.bar{height:8px;border-radius:999px;background:#e2e9e1;margin:.3rem 0}.bar i{display:block;background:var(--teal);height:100%;border-radius:inherit}.note{color:var(--muted);font-size:.95rem}.notice{padding:.75rem 1rem;background:#e5eee8;border-left:4px solid var(--teal)}a{color:var(--teal)}
+</style>
+</head>
+<body>
+<header><h1>PermitClock</h1><p>Toronto building permit application cohorts</p></header>
+<main>
+<p class="intro">Compare the 90-day issuance rate with the median wait among applications that were issued. Use the outcome counts to see how many records support each result.</p>
+<p class="notice" id="scope"></p>
+<div class="filters">
+<label for="year">Application year<select id="year"><option value="">Both years</option></select></label>
+<label for="permit">Permit type<select id="permit"><option value="">All types</option></select></label>
+</div>
+<section aria-label="Selected cohort summary" id="cards" class="grid"></section>
+<section class="panel"><h2>Results by permit type</h2><div class="scroll">
+<table><caption>Observed city records with at least 90 days of follow-up</caption>
+<thead><tr><th scope="col">Type</th><th scope="col">Year</th><th scope="col">Observed</th><th scope="col">Issued by 90d</th><th scope="col">Known rate</th><th scope="col">Uncertain</th><th scope="col">Median issued days</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div></section>
+<section class="panel"><h2>How to read the results</h2>
+<p class="note">Known rate uses applications with a resolved 90-day classification. The bounds treat uncertain outcomes as all unsuccessful or all successful within the observed sample. They do not account for applications absent from the source exports.</p>
+<dl id="audit"></dl></section>
+</main>
+<script type="application/json" id="data">__REPORT__</script>
+<script>
+const {as_of,tables}=JSON.parse(document.getElementById("data").textContent);
+const year=document.getElementById("year"), permit=document.getElementById("permit");
+const integer=new Intl.NumberFormat("en-CA");
+const fmt=x=>x==null?"—":integer.format(x);
+const percent=x=>x==null?"—":x.toFixed(1)+"%";
+const options=(select,values)=>values.forEach(v=>select.add(new Option(v,v)));
+options(year,[...new Set(tables.cohorts.map(r=>r.cohort_year))]);
+options(permit,[...new Set(tables.cohorts.map(r=>r.permit_type))].sort());
+document.getElementById("scope").textContent="Data snapshot "+as_of+" · 2024–2025 original applications · Active and cleared permit exports";
+function put(parent,tag,value){const node=document.createElement(tag);node.textContent=value;parent.append(node);return node}
+function render(){
+  const list=tables.cohorts.filter(r=>(!year.value||r.cohort_year===Number(year.value))&&(!permit.value||r.permit_type===permit.value));
+  const count=k=>list.reduce((total,r)=>total+r[k],0);
+  const observed=count("observed"), issued=count("within_90"), unknown=count("unknown");
+  const cards=document.getElementById("cards");cards.replaceChildren();
+  for(const [label,value] of [
+    ["Observed applications",fmt(observed)],["Issued by day 90",fmt(issued)],
+    ["90-day issuance among known",percent(observed>unknown?100*issued/(observed-unknown):null)],
+    ["Uncertain outcomes",fmt(unknown)]
+  ]){
+    const card=put(cards,"div","");card.className="card";put(card,"span",label);put(card,"strong",value);
+  }
+  const output=document.getElementById("rows");output.replaceChildren();
+  if(!list.length){const tr=put(output,"tr","");put(tr,"td","No observed applications match the selection").colSpan=7;}
+  for(const row of list){
+    const tr=put(output,"tr","");
+    put(tr,"th",row.permit_type).scope="row";
+    for(const value of [row.cohort_year,fmt(row.observed),fmt(row.within_90),percent(row.known_issued_by_90_pct),fmt(row.unknown),fmt(row.median_issued_days)])put(tr,"td",value);
+  }
+}
+year.addEventListener("change",render);permit.addEventListener("change",render);render();
+const audit=document.getElementById("audit");
+for(const [label,key] of [
+  ["Frozen source rows","source_rows"],["Duplicate observations merged","duplicate_rows"],
+  ["Permit IDs found in both exports","matched_across_sources"],["Conflicting identities excluded","identity_conflicts"],
+  ["Rows with no permit ID","missing_key_rows"],["Immature applications excluded","immature"]
+]){put(audit,"dt",label);put(audit,"dd",fmt(tables.audit[0][key]));}
+</script>
+</body>
+</html>
