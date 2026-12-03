@@ -22,7 +22,7 @@ const resultRows = rows.map((row, index) => {
   return [...sourceRows[index], known, known ? row.within_90 / known : null,
     row.within_90 / row.observed, (row.within_90 + row.unknown) / row.observed,
     row.observed === row.within_90 + row.after_90 + row.closed_without_issue +
-      row.open_without_issue + row.unknown];
+      row.open_without_issue + row.unknown ? "Yes" : "No"];
 });
 
 const wb = Workbook.create();
@@ -124,7 +124,7 @@ findings.getRange("A7").format.font = { ...font, color: "#7F949F" };
 
 title(cohorts, "Permit outcomes by filing cohort", "O", rows.length + 6);
 cohorts.getRange("B5").values = [["Filter by year or permit type. The reconciliation includes all five outcomes."]];
-const last = table(cohorts, outputLabels, resultRows, "O", "CohortResultsTable");
+const last = table(cohorts, outputLabels, resultRows, "O", "CohortResults");
 cohorts.getRange("L:O").format.columnWidth = 21;
 cohorts.getRange(`K7:K${last}`).setNumberFormat("#,##0");
 cohorts.getRange(`L7:N${last}`).setNumberFormat("0.00%");

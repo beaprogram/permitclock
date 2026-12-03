@@ -76,7 +76,7 @@ class StudyTests(unittest.TestCase):
             for index, cohort in enumerate(expected, start=7):
                 self.assertEqual(int(cells[f"D{index}"]), cohort["observed"])
                 self.assertEqual(int(cells[f"K{index}"]), cohort["observed"] - cohort["unknown"])
-                self.assertEqual(cells[f"O{index}"], "1")
+                self.assertEqual(cells[f"O{index}"], "Yes")
 
 
 if __name__ == "__main__":

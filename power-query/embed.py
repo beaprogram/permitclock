@@ -66,7 +66,7 @@ def mashup(labels, rows):
         "": {"Relationships": "sAAAAAA=="},
         QUERY: {
             "IsPrivate": "l0", "FillEnabled": "l1", "FillObjectType": "sTable",
-            "FillToDataModelEnabled": "l0", "ResultType": "sTable", "FillTarget": f"s{QUERY}Table",
+            "FillToDataModelEnabled": "l0", "ResultType": "sTable", "FillTarget": f"s{QUERY}",
             "FillCount": f"l{rows}", "FillColumnNames": "s" + json.dumps(labels, separators=(",", ":")),
             "FillStatus": "sComplete", "FillErrorCount": "l0",
             "FilledCompleteResultToWorksheet": "l1", "BufferNextRefresh": "l1",
@@ -111,7 +111,7 @@ def embed(base, report, output):
 
     connections = node(MAIN, "connections")
     connection = child(connections, MAIN, "connection", id="1", name="Query - " + QUERY,
-                       type="5", refreshedVersion="6", background="0", keepAlive="1", saveData="1")
+                       type="5", refreshedVersion="6", background="1", keepAlive="1", saveData="1")
     child(connection, MAIN, "dbPr",
           connection=f'Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location={QUERY};Extended Properties=""',
           command=f"SELECT * FROM [{QUERY}]")
@@ -126,7 +126,7 @@ def embed(base, report, output):
 
     table_name, table = next((name, ET.fromstring(parts[name])) for name in parts
                              if re.fullmatch(r"xl/tables/[^/]+\.xml", name)
-                             and ET.fromstring(parts[name]).get("name") == QUERY + "Table")
+                             and ET.fromstring(parts[name]).get("name") == QUERY)
     table.set("tableType", "queryTable")
     if table.find(f"{{{MAIN}}}autoFilter") is None:
         table.insert(0, node(MAIN, "autoFilter", ref=table.get("ref")))
@@ -140,6 +140,7 @@ def embed(base, report, output):
     query_refresh = child(query_table, MAIN, "queryTableRefresh", nextId=str(len(columns) + 1))
     query_fields = child(query_refresh, MAIN, "queryTableFields", count=str(len(columns)))
     for index, column in enumerate(columns, start=1):
+        column.set("uniqueName", str(index))
         column.set("queryTableFieldId", str(index))
         child(query_fields, MAIN, "queryTableField", id=str(index),
               name=column.get("name"), tableColumnId=column.get("id"))

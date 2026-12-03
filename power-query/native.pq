@@ -15,7 +15,8 @@ let
         then [By day 90] / [Observed] else null, type nullable number),
     Maximum = Table.AddColumn(Minimum, "Maximum share", each if [Observed] > 0
         then ([By day 90] + [Uncertain]) / [Observed] else null, type nullable number),
-    Audit = Table.AddColumn(Maximum, "Counts agree", each [Observed] =
-        [By day 90] + [After day 90] + [Closed unissued] + [Open unissued] + [Uncertain], type logical)
+    Audit = Table.AddColumn(Maximum, "Counts agree", each if [Observed] =
+        [By day 90] + [After day 90] + [Closed unissued] + [Open unissued] + [Uncertain]
+        then "Yes" else "No", type text)
 in
     Audit;
