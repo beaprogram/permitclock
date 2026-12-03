@@ -50,6 +50,16 @@ def analyze(data: Path, out: Path):
         cohort = rows(db, AGGREGATE.format(group_columns=group)
                       + "GROUP BY year(filed_date), permit_type ORDER BY cohort_year, observed DESC, permit_type")
         outcomes = rows(db, "SELECT outcome, count(*) AS records FROM applications GROUP BY outcome ORDER BY outcome")
+        walkthrough = rows(db, """
+            SELECT permit_key, year(filed_date) AS cohort_year, cast(filed_date AS VARCHAR) AS filed,
+                   cast(issued_date AS VARCHAR) AS issued,
+                   CASE WHEN outcome IN ('within_90','after_90') THEN date_diff('day', filed_date, issued_date) END
+                     AS days_among_issued, outcome, source_rows, sources
+            FROM applications
+            WHERE permit_type='Fire/Security Upgrade'
+              AND outcome NOT IN ('immature','identity_conflict')
+            ORDER BY cohort_year, filed_date, permit_key
+        """)
         audit = rows(db, """
             SELECT (SELECT count(*) FROM normalized) AS source_rows,
                    (SELECT count(*) FROM normalized WHERE coalesce(permit_key, '') = '') AS missing_key_rows,
@@ -72,6 +82,18 @@ def analyze(data: Path, out: Path):
         export = csv.DictWriter(stream, fieldnames=list(cohort[0]), lineterminator="\n")
         export.writeheader()
         export.writerows(cohort)
+    with (out / "workbook-input.csv").open("w", newline="") as stream:
+        export = csv.writer(stream, lineterminator="\n")
+        export.writerow(["Year", "Permit type", "Observed", "By day 90", "After day 90", "Closed unissued",
+                         "Open unissued", "Uncertain", "Median days"])
+        for group in cohort:
+            export.writerow(group[key] for key in ("cohort_year", "permit_type", "observed", "within_90", "after_90",
+                "closed_without_issue", "open_without_issue", "unknown", "median_issued_days"))
+    if walkthrough:
+        with (out / "fire-security-walkthrough.csv").open("w", newline="") as stream:
+            export = csv.DictWriter(stream, fieldnames=list(walkthrough[0]), lineterminator="\n")
+            export.writeheader()
+            export.writerows(walkthrough)
     html = (ROOT / "scripts" / "dashboard.html").read_text()
     (out / "index.html").write_text(html.replace("__REPORT__", json.dumps(model).replace("<", "\\u003c")))
     return model

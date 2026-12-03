@@ -31,6 +31,8 @@ dl{display:grid;grid-template-columns:1fr 5rem;max-width:30rem;gap:.35rem}.bar{h
 <thead><tr><th scope="col">Type</th><th scope="col">Year</th><th scope="col">Observed</th><th scope="col">Issued by 90d</th><th scope="col">Known rate</th><th scope="col">Uncertain</th><th scope="col">Median issued days</th></tr></thead>
 <tbody id="rows"></tbody>
 </table></div></section>
+<section class="panel" aria-labelledby="outcome-title"><h2 id="outcome-title">Outcomes for the selected records</h2>
+<p class="note" id="range"></p><dl id="outcomes"></dl></section>
 <section class="panel"><h2>How to read the results</h2>
 <p class="note">Known rate uses applications with a resolved 90-day classification. The bounds treat uncertain outcomes as all unsuccessful or all successful within the observed sample. They do not account for applications absent from the source exports.</p>
 <dl id="audit"></dl></section>
@@ -59,6 +61,16 @@ function render(){
   ]){
     const card=put(cards,"div","");card.className="card";put(card,"span",label);put(card,"strong",value);
   }
+  const outcome=document.getElementById("outcomes");outcome.replaceChildren();
+  for(const [label,key] of [["Issued by day 90","within_90"],["Issued after day 90","after_90"],
+    ["Closed without issuance","closed_without_issue"],["Still open without issuance","open_without_issue"],
+    ["Uncertain","unknown"]]){
+    put(outcome,"dt",label);put(outcome,"dd",fmt(count(key)));
+  }
+  document.getElementById("range").textContent=observed
+    ? fmt(observed-unknown)+" known outcomes. Observed 90-day issuance can range from "+
+      percent(100*issued/observed)+" to "+percent(100*(issued+unknown)/observed)+"."
+    : "No observations for this selection.";
   const output=document.getElementById("rows");output.replaceChildren();
   if(!list.length){const tr=put(output,"tr","");put(tr,"td","No observed applications match the selection").colSpan=7;}
   for(const row of list){

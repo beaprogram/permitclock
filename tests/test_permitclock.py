@@ -1,10 +1,15 @@
+import base64
 import csv
 import gzip
 import hashlib
+from io import BytesIO
 import json
 from pathlib import Path
+import struct
 import tempfile
 import unittest
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
 
 from scripts.analyze import analyze
 
@@ -48,6 +53,30 @@ class StudyTests(unittest.TestCase):
             (root / "observations.csv.gz").write_bytes(b"changed")
             with self.assertRaisesRegex(ValueError, "checksum"):
                 analyze(root, root / "output")
+
+    def test_excel_package_contains_native_query_and_frozen_counts(self):
+        root = Path(__file__).resolve().parents[1]
+        expected = json.loads((root / "reports/report.json").read_text())["tables"]["cohorts"]
+        with ZipFile(root / "reports/PermitClock.xlsx") as workbook:
+            container = ET.fromstring(workbook.read("customXml/item1.xml"))
+            raw = base64.b64decode(container.text)
+            version, length = struct.unpack_from("<II", raw)
+            self.assertEqual(version, 0)
+            with ZipFile(BytesIO(raw[8:8 + length])) as package:
+                source = package.read("Formulas/Section1.m").decode("utf-8-sig")
+            self.assertEqual(source, (root / "power-query/native.pq").read_text())
+            sheet_ns = {"x": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+            bindings = ET.fromstring(workbook.read("xl/queryTables/queryTable1.xml"))
+            self.assertEqual(bindings.get("connectionId"), "1")
+            connection = ET.fromstring(workbook.read("xl/connections.xml")).find(".//x:dbPr", sheet_ns)
+            self.assertIn("Location=CohortResults", connection.get("connection"))
+            result = ET.fromstring(workbook.read("xl/worksheets/sheet2.xml"))
+            cells = {cell.attrib["r"]: cell.findtext("x:v", namespaces=sheet_ns)
+                     for cell in result.findall(".//x:c", sheet_ns)}
+            for index, cohort in enumerate(expected, start=7):
+                self.assertEqual(int(cells[f"D{index}"]), cohort["observed"])
+                self.assertEqual(int(cells[f"K{index}"]), cohort["observed"] - cohort["unknown"])
+                self.assertEqual(cells[f"O{index}"], "1")
 
 
 if __name__ == "__main__":

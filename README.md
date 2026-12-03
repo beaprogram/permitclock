@@ -19,7 +19,13 @@ The dashboard filters by application year and permit type, with reconciled denom
 
 ## Excel or Power BI
 
-Create a text parameter called `ReportFolder` containing the absolute path of the `reports` folder. Create a blank Power Query, paste [cohorts.pq](power-query/cohorts.pq) into Advanced Editor, and load the table. For a directly importable file use [cohorts.csv](reports/cohorts.csv). To refresh a custom study, point the parameter to the output folder produced by `scripts/analyze.py` and select Refresh. The query includes a known-outcome denominator and a count reconciliation column.
+Open [PermitClock.xlsx](reports/PermitClock.xlsx) in desktop Excel. The **Findings** tab compares the selected permit type across years. Open **Cohorts** for the outcome counts and bounds in the native query table. The workbook includes the frozen source rows and cached results so it opens without a source download.
+
+To refresh the shipped snapshot, choose **Data > Refresh All** in Excel with Power Query. To use a new analysis, run the Python report builder and replace the rows in the **Snapshot** table with the rows from its `workbook-input.csv`. Paste below the table headers, expand or shrink the table to the new row count, and refresh. The workbook query recomputes the known denominator, both uncertainty bounds, and the outcome-count check. Add any new categories to the permit-type list on Snapshot if you need them in the selector.
+
+[Excel input CSV](reports/workbook-input.csv) · [Embedded query source](power-query/native.pq)
+
+For Power BI or a blank Power Query, create a text parameter called `ReportFolder` containing the absolute path to the output directory. Paste [cohorts.pq](power-query/cohorts.pq) into Advanced Editor and load the query.
 
 ## Scope and provenance
 
